@@ -32,6 +32,33 @@ checks data invariants, builds an immutable image tag, waits for health, and
 verifies that an eight-button device reconnects. Adapt the final hardware-online
 gate if you are deploying a server without a physical box.
 
+## Troubleshoot a box that is not responding
+
+Check the server, the network path, and the physical device separately. Start
+with read-only checks so a working server or its message queue stays intact.
+
+1. **Check the container on the server.** Run `docker compose ps family-box`
+   and `docker compose port family-box 8787`. A healthy container proves its
+   internal health check passed, not that another device can reach it. If the
+   published address is `127.0.0.1:8787`, that is correct for the local demo
+   and only reachable from the Docker host. For a physical box, compare the
+   published address with the intended private-LAN configuration above.
+2. **Check from a second device on the same trusted LAN.** Open
+   `http://your-private-host:8787/api/health`, replacing the placeholder with
+   the actual address. If it works on the server but not on the second device,
+   check the address, network connection, and host firewall before restarting.
+   Do not expose the port to the internet to make this test pass.
+3. **Check for a fresh hardware heartbeat.** In the admin page, check the
+   timestamp below **Device online**. A recent heartbeat shows the ESP32
+   reached the server; it does not prove that lamps, buttons, or audio work.
+   On the reference build, lamps are off during reset and need their regulated
+   12 V supply. USB power to the ESP32 alone is not a lamp test. Use the
+   [hardware acceptance checks](../firmware/HARDWARE_BUILD.md#bench-acceptance)
+   to verify lamps, buttons, and audio separately.
+
+Do not delete the named volume, re-pair the device, or factory-reset it simply
+because the browser or a lamp is not responding.
+
 ## Optional signed OTA
 
 Run `node scripts/configure-firmware-ota.mjs` on a trusted build machine. It
